@@ -407,3 +407,23 @@ function verifyCover(t, geom, limits) {
         if (uncoveredArea > 0.001) t.fail('geometry left uncovered by tiles');
     } else t.pass('tile-cover covers geometry');
 }
+
+test('a polygon at the Mercator limit produces valid quadkeys', function (t) {
+    var limits = {min_zoom: 6, max_zoom: 6};
+    var north = 85.0511287798066;
+    var polygon = {
+        type: 'Polygon',
+        coordinates: [[[-110.5, 85.05], [-110.25, 85.05],
+            [-110.25, north], [-110.5, north], [-110.5, 85.05]]]
+    };
+
+    t.deepEqual(cover.tiles(polygon, limits), [[12, 0, 6]]);
+    t.deepEqual(cover.indexes(polygon, limits), ['001100']);
+    t.end();
+});
+
+test('a line at the southern Mercator limit stays in the last row', function (t) {
+    var line = {type: 'LineString', coordinates: [[-110.5, -85.05], [-110.25, -85.0511287798066]]};
+    t.deepEqual(cover.tiles(line, {min_zoom: 6, max_zoom: 6}), [[12, 63, 6]]);
+    t.end();
+});
