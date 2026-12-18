@@ -182,12 +182,20 @@ function compareTiles(a, b) {
     return (a[1] - b[1]) || (a[0] - b[0]);
 }
 
+// Keep the projected endpoints in the first and last rows. Even a latitude
+// on the Mercator limit can project just below zero due to rounding.
+function tileFraction(coord, zoom) {
+    var tile = tilebelt.pointToTileFraction(coord[0], coord[1], zoom);
+    tile[1] = Math.max(0, Math.min(Math.pow(2, zoom) * (1 - Number.EPSILON), tile[1]));
+    return tile;
+}
+
 function lineCover(tileHash, coords, maxZoom, ring) {
     var prevX, prevY;
 
     for (var i = 0; i < coords.length - 1; i++) {
-        var start = tilebelt.pointToTileFraction(coords[i][0], coords[i][1], maxZoom),
-            stop = tilebelt.pointToTileFraction(coords[i + 1][0], coords[i + 1][1], maxZoom),
+        var start = tileFraction(coords[i], maxZoom),
+            stop = tileFraction(coords[i + 1], maxZoom),
             x0 = start[0],
             y0 = start[1],
             x1 = stop[0],
